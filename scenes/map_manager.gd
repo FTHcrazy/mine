@@ -34,6 +34,8 @@ var loaded_chunks = {} # 记录已加载的区块索引 -> 区块数据(可选)
 var generation_queue = [] # 待生成的区块队列
 var is_generating = false
 
+var pending_chunk_removals := {}
+
 var max_rows_per_frame = 4
 
 
@@ -224,19 +226,34 @@ func _remove_chunk(chunk_index: int):
 	
 	loaded_chunks.erase(chunk_index)
 
-func recycle_chunks(fog_chunk_index: int):
-	var keep_min = fog_chunk_index - 1
-	var keep_max = fog_chunk_index + 1
 
-	var to_remove = []
+func recycle_chunks(fog_chunk_index: int, player_chunk_index: int):
+	var keep_max = fog_chunk_index + 1
+	var protected_min := player_chunk_index
+	var protected_max := player_chunk_index + 1
+	var to_remove: Array[int] = []
 
 	for index in loaded_chunks.keys():
-		if index < keep_min:
-			to_remove.append(index)
+		if index <= keep_max:
+			continue
+		if index >= protected_min and index <= protected_max:
+			pending_chunk_removals[index] = true
+			continue
+		to_remove.append(index)
+
+	for index in pending_chunk_removals.keys():
+		if not loaded_chunks.has(index):
+			pending_chunk_removals.erase(index)
+			continue
+		if index <= keep_max:
+			continue
+		if index >= protected_min and index <= protected_max:
+			continue
+		to_remove.append(index)
+		pending_chunk_removals.erase(index)
 
 	for index in to_remove:
-		var chunk = loaded_chunks[index]
-		loaded_chunks.erase(index)
+		_remove_chunk(index)
 
 
 # --- LOD 可视化优化 ---
