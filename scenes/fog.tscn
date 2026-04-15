@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://rsk30l1x1fds"]
+
+[ext_resource type="Shader" uid="uid://d3ka45qe0gtv3" path="res://scenes/miwu.gdshader" id="1_6bq0n"]
+[ext_resource type="Script" uid="uid://ssd5da8xk8s3" path="res://scenes/fog.gd" id="1_or0w7"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_or0w7"]
+shader = ExtResource("1_6bq0n")
+shader_parameter/fog_y = 0.0
+shader_parameter/fade_size = 64.0
+shader_parameter/camera_y = 0.0
+shader_parameter/active = 0.0
+shader_parameter/fog_color = Vector4(0.5, 0.5, 0.5, 0.8)
+
+[node name="Miwu" type="CanvasLayer" unique_id=66342217]
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=1157212407]
+material = SubResource("ShaderMaterial_or0w7")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_or0w7")
